@@ -1,0 +1,197 @@
+# Библиотечная система - Гибридное приложение
+
+##  О проекте
+Веб-приложение для управления библиотекой с интеграцией современных и "легаси"-технологий.
+
+**Ключевая концепция:**
+- **Современный модуль** (Node.js + MongoDB/TinyDB): Управление цифровыми ресурсами
+- **Легаси-модуль** (PHP + SQL): Управление физическими книгами через SOAP API
+- **Фронтенд** (HTML/CSS/JS): Единый интерфейс через Node.js-бэкенд
+- **XML/XSLT**: Используется PHP-системой для отдачи данных
+
+##  Архитектура
+┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐
+│ Фронтенд │────▶│ Node.js API │────▶│ PHP SOAP │
+│ (HTML/JS/CSS) │ │ (Express.js) │ │ (PHP + SQL) │
+│ localhost │◀────│ localhost:3000│◀────│ localhost:8000│
+└─────────────────┘ └─────────────────┘ └─────────────────┘
+
+##  Структура проекта
+practika/
+├── frontend/ # Фронтенд приложение
+│ ├── index.html # Главная страница
+│ ├── app.js # JavaScript логика
+│ └── style.css # Стили
+│ └── mock-api.js
+├── node-system/ # Node.js бэкенд
+│ ├──src/
+│ │ ├── server.js # Основной сервер
+│ │ ├── controllers/ # Контроллеры
+│ │ ├── routes/ # Маршруты API
+│── .env 
+│── package.json # Зависимости Node.js
+
+├── php-system/ # PHP легаси-система
+│ ├── soap-server.php # SOAP сервер
+│ ├── rest-api.php # REST API для Node.js
+│ ├── admin.php # Админ-панель
+│ └── soap/ # Классы для работы с БД
+└── README.md # Эта документация
+
+### 1. Клонирование и настройка
+```bash
+git clone <repository-url>
+cd practika
+
+cd node-system
+npm install
+npm start
+
+Сервер запустится на http://localhost:3000
+
+3. Запуск PHP сервера (опционально)
+bash
+cd php-system
+..\php\php.exe -S localhost:8000 -t .
+
+
+4. Открытие фронтенда
+Откройте файл frontend/index.html в браузере или используйте Live Server.
+
+API Эндпоинты
+Node.js REST API (localhost:3000)
+text
+GET    /api/physical/books     # Все физические книги
+POST   /api/physical/loan      # Выдача книги
+POST   /api/physical/return    # Возврат книги
+GET    /api/health            # Проверка здоровья API
+GET    /api/books/search?q=   # Поиск книг
+GET    /api/reports/:type     # Отчеты
+
+
+PHP SOAP API (localhost:8000)
+text
+GET    /soap-server.php?wsdl  # WSDL описание
+POST   /soap-server.php       # SOAP запросы
+GET    /rest-api.php/books    # REST API книги
+POST   /rest-api.php/loan     # REST API выдача
+
+ Тестирование
+Запуск всех тестов
+bash
+node test-integration.js
+
+
+
+Ручное тестирование сценариев
+Сценарий 1: Поиск и выдача книги
+Откройте фронтенд (index.html)
+Перейдите на вкладку "Поиск книг"
+Введите "Агата Кристи" → Найти
+Перейдите на вкладку "Операции"
+Введите инвентарный номер "BLUM-004"
+Введите ID читателя "R-1005"
+Нажмите "Выдать книгу"
+
+Сценарий 2: Возврат книги
+На вкладке "Операции"
+Введите инвентарный номер возвращаемой книги
+Нажмите "Вернуть книгу"
+
+Сценарий 3: Просмотр отчетов
+Перейдите на вкладку "Админ-отчет"
+Выберите тип отчета "Общая статистика"
+Нажмите "Сформировать отчет"
+
+
+Конфигурация
+Файл окружения (.env)
+Создайте в node-system/.env:
+
+env
+PORT=3000
+PHP_SOAP_URL=http://localhost/php-system/soap-server.php
+PHP_API_URL=http://localhost:8000
+NODE_ENV=development
+
+
+Базы данных
+SQLite для PHP системы (физические книги)
+TinyDB для Node.js системы (цифровые ресурсы)
+
+Технологии
+Бэкенд
+Node.js (v14+) - основной сервер
+Express.js - REST API
+TinyDB - база данных для цифровых ресурсов
+PHP (7.4+) - легаси система
+SQLite - база для физических книг
+SOAP - протокол для PHP API
+
+Фронтенд
+HTML5 - структура
+CSS3 - стилизация
+Vanilla JavaScript - логика
+Font Awesome - иконки
+
+Интеграция
+CORS - междоменные запросы
+JSON - обмен данными
+XML - SOAP сообщения
+XSLT - преобразования в PHP
+
+ Функциональность
+Реализовано
+Поиск физических книг
+Выдача и возврат книг
+Административные отчеты
+Интеграция Node.js ↔ PHP
+Единый фронтенд интерфейс
+Обработка ошибок
+CORS настройка
+
+ В разработке
+Цифровые ресурсы (электронные книги)
+Аутентификация пользователей
+Пагинация результатов
+Уведомления по email
+
+ Отладка
+Распространенные проблемы
+1. CORS ошибки
+// В server.js убедитесь что есть:
+app.use(cors({
+    origin: '*',
+    methods: ['GET', 'POST', 'OPTIONS']
+}));
+
+2. PHP API недоступен
+bash
+# Проверьте запущен ли PHP сервер
+curl http://localhost:8000/rest-api.php
+
+# Если нет, запустите:
+cd php-system
+..\php\php.exe -S localhost:8000 -t .
+
+3. Node.js сервер не запускается
+bash
+# Проверьте порт 3000
+netstat -ano | findstr :3000
+
+# Закройте процесс и перезапустите:
+taskkill /F /IM node.exe
+cd node-system
+npm start
+
+📝 Документация API
+Полная документация доступна по адресам:
+
+http://localhost:3000 - Node.js API документация
+
+http://localhost:8000/soap-server.php?wsdl - WSDL PHP SOAP
+
+
+Разработчик:
+Азизов Ренат Олегович - полная разработка системы
+

@@ -1,0 +1,14 @@
+{
+  "digitalResources": [...],
+  "physicalBooks": [
+    {
+      "id": 1,
+      "inventory_number": "LIB-2023-001",
+      "title": "Мастер и Маргарита",
+      "author": "Михаил Булгаков",
+      "year": 1967,
+      "location": "Стеллаж А, полка 3",
+      "status": "available"
+    }
+  ]
+}
